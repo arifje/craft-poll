@@ -6,12 +6,11 @@
  */
 
 namespace twentyfourhoursmedia\poll\services\traits;
+
 use Craft;
 
 trait InstallServiceHelperTrait
 {
-
-
     /**
      * @param string $handle
      * @return bool
@@ -53,5 +52,4 @@ trait InstallServiceHelperTrait
         }
         return $field;
     }
-
 }

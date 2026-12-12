@@ -30,3 +30,7 @@
 !.vscode/extensions.json
 config.codekit3
 prepros-6.config
+
+# Local development dependencies and analysis caches
+/composer.lock
+/.cache/

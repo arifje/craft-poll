@@ -7,9 +7,7 @@
 
 namespace twentyfourhoursmedia\poll\events;
 
-
 final class PollEvents
 {
-    const POLL_SUBMITTED = 'POLL_SUBMIT_EVENT';
-
+    public const POLL_SUBMITTED = 'POLL_SUBMIT_EVENT';
 }

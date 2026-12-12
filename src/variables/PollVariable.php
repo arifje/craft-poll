@@ -12,7 +12,6 @@ namespace twentyfourhoursmedia\poll\variables;
 
 use twentyfourhoursmedia\poll\Poll;
 
-use Craft;
 use twentyfourhoursmedia\poll\services\Facade;
 
 /**
@@ -26,5 +25,4 @@ use twentyfourhoursmedia\poll\services\Facade;
  */
 class PollVariable extends Facade
 {
-
 }

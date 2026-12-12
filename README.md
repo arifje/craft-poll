@@ -89,6 +89,9 @@ entry, add the `selectedPoll` field to that entry type.
 - In the control panel, **Poll results** lists the polls with their number of votes; each poll links to a results
   page with a CSV download of the raw data. Both require the *Access Poll* permission.
 
+Participant user objects follow the same newest-vote-first order as their participant IDs, both for the
+whole poll and for individual answers. Users that no longer exist are omitted from the user-object lists.
+
 ### Events
 
 `PollEvents::POLL_SUBMITTED` is triggered on the poll entry after a vote has been stored:
@@ -125,9 +128,19 @@ Numeric poll lookups use the current frontend site (or the selected CP site), as
 
 ## Development
 
+Install development dependencies with Composer in the plugin's own isolated development environment.
+Run `composer check-cs` (the official Craft ECS preset), `composer phpstan` (level 5, no baseline), and
+`composer test:result-order`. The ordering test renders the documented frontend results and the actual
+CP content template with synthetic values; its layout/URL helpers are fixtures, not a browser or HTTP test.
+No database or Craft application is booted by this test. `composer audit` must also pass before release.
+
+
 `tests/regression.php` exercises exports, result queries and submission handling against installed Craft 5
 libraries and MySQL, using connection-local temporary tables. Run it in a development/test Craft Docker container with
 `php tests/regression.php /path/to/craft`. It does not install the plugin or modify persistent poll data.
+
+The isolated ordering/view check requires only installed Craft/Twig libraries, without booting Craft or
+opening a database: `php tests/result-order.php /path/to/vendor/autoload.php`.
 
 ## Upgrading from the Craft 4 version (2.x)
 

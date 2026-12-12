@@ -11,23 +11,21 @@ use Craft;
 use craft\base\Component;
 use craft\elements\Entry;
 use craft\enums\PropagationMethod;
-use craft\fieldlayoutelements\entries\EntryTitleField;
 use craft\fieldlayoutelements\CustomField;
+use craft\fieldlayoutelements\entries\EntryTitleField;
 use craft\fields\Entries;
 use craft\fields\Matrix;
 use craft\fields\PlainText;
-use craft\models\FieldLayout;
 use craft\models\EntryType;
+use craft\models\FieldLayout;
 use craft\models\Section;
 use craft\models\Section_SiteSettings;
 use twentyfourhoursmedia\poll\models\SetupReport;
 use twentyfourhoursmedia\poll\Poll;
 use twentyfourhoursmedia\poll\services\traits\InstallServiceHelperTrait;
 
-
 class InstallService extends Component
 {
-
     use InstallServiceHelperTrait;
 
 
@@ -40,7 +38,6 @@ class InstallService extends Component
      */
     private function ensureSelectPollField($validateOnly, SetupReport $report)
     {
-
         $config = Poll::$plugin->pollService->getConfig();
         $fieldHandle = $config[PollService::CFG_FIELD_SELECT_POLL_HANDLE];
 
@@ -54,7 +51,7 @@ class InstallService extends Component
             }
         }
 
-        return $this->enforceFieldTypeWithHandle($fieldHandle, function () use ($config, $fieldHandle, $report) {
+        return $this->enforceFieldTypeWithHandle($fieldHandle, function() use ($config, $fieldHandle, $report) {
             $sectionHandle = $config[PollService::CFG_POLL_SECTION_HANDLE];
             $section = Craft::$app->getEntries()->getSectionByHandle($sectionHandle);
             if (!$section) {
@@ -71,7 +68,6 @@ class InstallService extends Component
             $field->sources = ['section:' . $section->uid];
             return $field;
         });
-
     }
 
 
@@ -115,7 +111,7 @@ class InstallService extends Component
         $config = Poll::$plugin->pollService->getConfig();
         $answerLabelField = $this->enforceFieldTypeWithHandle(
             $config[PollService::CFG_FIELD_ANSWER_LABEL_HANDLE],
-            static function () use ($config) {
+            static function() use ($config) {
                 $field = new PlainText();
                 $field->handle = $config[PollService::CFG_FIELD_ANSWER_LABEL_HANDLE];
                 $field->name = 'Poll answer label';
@@ -184,7 +180,6 @@ class InstallService extends Component
                 $report->warn("Entry type in section {$sectionHandle} does not contain matrix field with handle {$fieldHandle}");
                 return false;
             } else {
-
                 $matrix = Craft::$app->getFields()->getFieldByHandle($fieldHandle);
                 $fieldLayout = $type->getFieldLayout();
                 $tabs = $fieldLayout->getTabs();
@@ -220,8 +215,6 @@ class InstallService extends Component
             }
         }
         return true;
-
-
     }
 
     /**
@@ -302,7 +295,6 @@ class InstallService extends Component
 
         $success = Craft::$app->getEntries()->saveSection($section, true);
         if (!$success) {
-
             $report->danger("Couldn't save section {$sectionHandle}");
             return false;
         }
@@ -344,7 +336,7 @@ class InstallService extends Component
 
         return $this->enforceFieldTypeWithHandle(
             $fieldHandle,
-            function () use ($fieldHandle) {
+            function() use ($fieldHandle) {
                 $entryType = $this->createAnswerEntryType();
                 if (!Craft::$app->getEntries()->saveEntryType($entryType)) {
                     throw new \RuntimeException('Could not save the poll answer entry type.');
@@ -416,6 +408,4 @@ class InstallService extends Component
 
         return $this->apply(false, $setupReport);
     }
-
-
 }

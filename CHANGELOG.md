@@ -1,5 +1,15 @@
 # Poll Changelog
 
+## 3.1.3 - 2026-12-12
+
+### Fixed
+- Preserve participation order in poll-level and per-answer user lists, omitting unavailable users.
+
+### Development
+- Add official Craft ECS and PHPStan level 5 checks without baselines or ignored errors.
+- Add isolated participant-order and frontend/CP result-rendering fixtures.
+- Apply mechanical coding-standard corrections required by the full style gate.
+
 ## 3.1.2 - 2026-10-07
 
 ### Fixed

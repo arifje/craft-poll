@@ -37,8 +37,13 @@ class FixtureEntry extends Entry
     public function getFieldValue(string $fieldHandle): mixed
     {
         return new class($this->fixtureAnswers) {
-            public function __construct(private array $answers) {}
-            public function all(): array { return $this->answers; }
+            public function __construct(private array $answers)
+            {
+            }
+            public function all(): array
+            {
+                return $this->answers;
+            }
         };
     }
 }
@@ -103,7 +108,9 @@ try {
     $db->createCommand('CREATE TEMPORARY TABLE {{%users}} (id INT PRIMARY KEY, email VARCHAR(255), username VARCHAR(255))')->execute();
     $db->createCommand()->insert('{{%users}}', ['id' => $identity->id, 'email' => 'test@example.invalid', 'username' => 'tester'])->execute();
     $events = 0;
-    $poll->on(PollEvents::POLL_SUBMITTED, static function () use (&$events): void { $events++; });
+    $poll->on(PollEvents::POLL_SUBMITTED, static function() use (&$events): void {
+        $events++;
+    });
     check($service->submit($poll, 1, 10, [$answer->uid], [$answer->uid => '=1+1']), 'First authenticated submission succeeds');
     check(!$service->submit($poll, 1, 10, [$answer->uid]), 'Repeated submission is rejected inside the service');
     check($events === 1 && $service->cookies === 1, 'Only a saved vote sets the cookie and emits an event');
@@ -116,7 +123,9 @@ try {
     check($limited->userIds === [], 'Participant limit is respected');
 
     $identity->id = 900004;
-    $veto = static function (Event $event): void { $event->isValid = false; };
+    $veto = static function(Event $event): void {
+        $event->isValid = false;
+    };
     Event::on(PollAnswer::class, PollAnswer::EVENT_BEFORE_INSERT, $veto);
     try {
         check(!$service->submit($poll, 1, 10, [$answer->uid]), 'Failed save is reported as unsuccessful');

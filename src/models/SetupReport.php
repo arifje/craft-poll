@@ -7,10 +7,6 @@
 
 namespace twentyfourhoursmedia\poll\models;
 
-use Craft;
-use craft\base\Model;
-
-
 /**
  * Class SetupReport
  *
@@ -20,7 +16,6 @@ use craft\base\Model;
  */
 class SetupReport
 {
-
     /**
      * @var array = [['level' => 'warning', 'description' => 'This is a warning', 'fix' => 'How to fix']
      */
@@ -36,16 +31,18 @@ class SetupReport
 
 
 
-    public function warn($description, $fix = null) {
+    public function warn($description, $fix = null)
+    {
         $this->items[] = ['level' => 'warning', 'description' => $description, 'fix' => $fix];
     }
 
-    public function danger($description, $fix = null) {
+    public function danger($description, $fix = null)
+    {
         $this->items[] = ['level' => 'danger', 'description' => $description, 'fix' => $fix];
     }
 
-    public function ok($description, $fix = null) {
+    public function ok($description, $fix = null)
+    {
         $this->items[] = ['level' => 'ok', 'description' => $description, 'fix' => $fix];
     }
-
 }

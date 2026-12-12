@@ -7,14 +7,13 @@
 
 namespace twentyfourhoursmedia\poll\services;
 
-use Craft;
 use craft\base\Component;
 use craft\db\Query;
 use craft\elements\User;
 use twentyfourhoursmedia\poll\models\PollResults;
+use twentyfourhoursmedia\poll\models\ResultByAnswer;
 use twentyfourhoursmedia\poll\Poll;
 use twentyfourhoursmedia\poll\records\PollAnswer;
-use twentyfourhoursmedia\poll\models\ResultByAnswer;
 use yii\db\conditions\InCondition;
 
 class ResultService extends Component
@@ -72,13 +71,13 @@ class ResultService extends Component
     }
 
     // default options that can be passed to get results
-    const OPTS_GET_RESULTS = [
+    public const OPTS_GET_RESULTS = [
         // set to true to include the users that have participated, for the total poll and by each answer
         'with_users' => false,
         // set to true to return only user ids. saves memory
         'user_id_only' => false,
         // limit on the amount of users returned, to save memory
-        'limit_users' => 1000
+        'limit_users' => 1000,
     ];
 
     /**
@@ -90,7 +89,7 @@ class ResultService extends Component
      */
     public function getResults($pollOrPollId, $opts = [])
     {
-        $opts+= self::OPTS_GET_RESULTS;
+        $opts += self::OPTS_GET_RESULTS;
         $poll = $this->pollService->getPoll($pollOrPollId, null);
         if (!$poll) {
             return null;
@@ -105,7 +104,7 @@ class ResultService extends Component
             ->where(['pollId' => $poll->id])
             ->addGroupBy(['answerId'])
             ->all();
-        $indexedAnswers = array_reduce($byAnswers, static function ($carry, $item) {
+        $indexedAnswers = array_reduce($byAnswers, static function($carry, $item) {
             $carry[$item['answerId']] = (int)$item['total'];
             return $carry;
         }, []);
@@ -142,7 +141,7 @@ class ResultService extends Component
                 $carryUserIds += array_fill_keys($userIds, true);
                 if (!$opts['user_id_only']) {
                     $users = $this->getUsersFromIds($userIds);
-                    $carryUsers+= $users;
+                    $carryUsers += $users;
                     $byAnswer->users = array_values($users);
                 }
             }
@@ -163,7 +162,7 @@ class ResultService extends Component
             $model->userIds = $userIds;
             if (!$opts['user_id_only']) {
                 $model->users = array_values(
-                    array_intersect_key($carryUsers, array_flip($userIds))
+                    $this->_orderUsersByIds($carryUsers, $userIds)
                 );
             }
         }
@@ -184,6 +183,24 @@ class ResultService extends Component
             return [];
         }
         $users = User::find()->id($userIds)->status(null)->indexBy('id')->all();
-        return array_intersect_key($users, array_flip($userIds));
+        return $this->_orderUsersByIds($users, $userIds);
+    }
+
+    /**
+     * Orders available users by participation order, omitting deleted users.
+     *
+     * @param User[] $users Users indexed by ID.
+     * @param int[] $userIds IDs in the requested display order.
+     * @return User[] Users indexed by ID in the requested order.
+     */
+    private function _orderUsersByIds(array $users, array $userIds): array
+    {
+        $ordered = [];
+        foreach ($userIds as $userId) {
+            if (isset($users[$userId])) {
+                $ordered[$userId] = $users[$userId];
+            }
+        }
+        return $ordered;
     }
 }
